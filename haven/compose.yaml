@@ -1,0 +1,79 @@
+services:
+  haven:
+    image: ghcr.io/ancsemi/haven@sha256:2eee43f460e3ebdb9de310e49c102b87505ed7cc57f25e86d3d9ffdc74fef47e
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:17300:3000"
+    env_file:
+      - /opt/haven-discord-auth/oidc.env
+    environment:
+      HAVEN_REQUIRE_DISCORD_MEMBERSHIP: "true"
+      HAVEN_DISCORD_EXEMPT_USER_IDS: "3"
+      HAVEN_DISCORD_ISSUER: https://source.zanes2006.top/_discord/oidc
+      HAVEN_DISCORD_GUILD_ID: "1578334002509774848"
+      HAVEN_OIDC_HOSTS: chat.zanes2006.top,source.zanes2006.top
+      FORCE_HTTP: "true"
+      PUBLIC_URL: https://source.zanes2006.top
+    volumes:
+      - haven_data:/data
+      - /opt/haven/releases/launch-deps-ws-8.23.1/ws:/app/node_modules/ws:ro
+      - /opt/haven/releases/launch-deps-ws-8.23.1/minimatch:/app/node_modules/minimatch:ro
+      - /opt/haven/releases/launch-deps-ws-8.23.1/@isaacs/nonrecursive-glob-match:/app/node_modules/@isaacs/nonrecursive-glob-match:ro
+      - /opt/haven/releases/launch-deps-ws-8.23.1/engine.io:/app/node_modules/engine.io:ro
+      - /opt/haven/releases/launch-deps-ws-8.23.1/package.json:/app/package.json:ro
+      - /opt/haven/releases/launch-deps-ws-8.23.1/package-lock.json:/app/package-lock.json:ro
+      - /opt/haven/releases/production-repair-075d30f23b8d0afe6395/public/js/modules/app-utilities.js:/app/public/js/modules/app-utilities.js:ro
+      - /opt/haven/releases/production-repair-075d30f23b8d0afe6395/public/js/modules/app-members-admin.js:/app/public/js/modules/app-members-admin.js:ro
+      - /opt/haven/releases/production-repair-075d30f23b8d0afe6395/src/storage/serve.js:/app/src/storage/serve.js:ro
+      - /opt/haven/releases/production-repair-075d30f23b8d0afe6395/src/storage/access.js:/app/src/storage/access.js:ro
+      - /opt/haven/releases/production-repair-075d30f23b8d0afe6395/src/socketHandlers/admin.js:/app/src/socketHandlers/admin.js:ro
+      - /opt/haven/releases/production-repair-075d30f23b8d0afe6395/src/routes/link-preview.js:/app/src/routes/link-preview.js:ro
+      - /opt/haven/releases/production-repair-075d30f23b8d0afe6395/src/mediaProxy.js:/app/src/mediaProxy.js:ro
+      - /opt/haven/releases/production-repair-075d30f23b8d0afe6395/src/database.js:/app/src/database.js:ro
+      - /opt/haven/releases/production-repair-075d30f23b8d0afe6395/src/auth.js:/app/src/auth.js:ro
+      - /opt/haven/releases/production-repair-075d30f23b8d0afe6395/src/ferry.js:/app/src/ferry.js:ro
+      - /opt/haven/releases/sync-perf-c0085b020074a9fb2e2b/src/ferry-media.js:/app/src/ferry-media.js:ro
+      - ./ferry-sticker-png:/app/ferry-sticker-png:ro
+      - /opt/haven/releases/production-repair-075d30f23b8d0afe6395/public/js/app.js:/app/public/js/app.js:ro
+      - /opt/haven/releases/sync-perf-c0085b020074a9fb2e2b/public/js/modules/app-message-content.js:/app/public/js/modules/app-message-content.js:ro
+      - ./discord-profile-sync.js:/app/src/discord-profile-sync.js:ro
+      - /opt/haven/releases/production-repair-075d30f23b8d0afe6395/src/discord-membership.js:/app/src/discord-membership.js:ro
+      - ./ferry-deletions.js:/app/src/ferry-deletions.js:ro
+      - ./ferry-expiry.js:/app/src/ferry-expiry.js:ro
+      - ./ferry-manual-deletes.js:/app/src/ferry-manual-deletes.js:ro
+      - ./ferry-polls.js:/app/src/ferry-polls.js:ro
+      - /opt/haven/releases/sync-perf-c0085b020074a9fb2e2b/public/js/modules/app-socket-events.js:/app/public/js/modules/app-socket-events.js:ro
+      - ./ferry-replies.js:/app/src/ferryReplies.js:ro
+      - /opt/haven/releases/sync-perf-c0085b020074a9fb2e2b/src/socketHandlers/index.js:/app/src/socketHandlers/index.js:ro
+      - /opt/haven/releases/sync-perf-c0085b020074a9fb2e2b/src/socketHandlers/messages.js:/app/src/socketHandlers/messages.js:ro
+      - /opt/haven/releases/production-repair-075d30f23b8d0afe6395/server.js:/app/server.js:ro
+      - ./discord-avatar.js:/app/src/discord-avatar.js:ro
+      - ./login-index.html:/app/public/index.html:ro
+      - /opt/haven/releases/sso-password-settings-a0c4aa760054828bd85d/public/js/auth.js:/app/public/js/auth.js:ro
+      - /opt/haven/releases/sso-password-settings-a0c4aa760054828bd85d/public/app.html:/app/public/app.html:ro
+      - ./nagi-ui/style.css:/app/public/css/style.css:ro
+      - ./nagi-ui/nagi-pond.css:/app/public/css/nagi-pond.css:ro
+      - ./nagi-ui/nagi-pond.js:/app/public/js/nagi-pond.js:ro
+      - ./nagi-ui/theme-init.js:/app/public/js/theme-init.js:ro
+      - ./nagi-ui/theme.js:/app/public/js/theme.js:ro
+      - ./nagi-ui/theme-gallery.js:/app/public/js/theme-gallery.js:ro
+      - ./nagi-ui/app-theme-picker.js:/app/public/js/modules/app-theme-picker.js:ro
+      - ./nagi-ui/app-emoji-picker.js:/app/public/js/modules/app-emoji-picker.js:ro
+      - ./nagi-ui/themeMetadata.js:/app/src/themeMetadata.js:ro
+      - ./nagi-ui/nagi:/app/public/nagi:ro
+      - /opt/haven/releases/sync-perf-c0085b020074a9fb2e2b/src/ferry-pins.js:/app/src/ferry-pins.js:ro
+      - /opt/haven/releases/production-repair-075d30f23b8d0afe6395/src/ferry-recovery.js:/app/src/ferry-recovery.js:ro
+      - /opt/haven/releases/sync-perf-c0085b020074a9fb2e2b/public/js/i18n.js:/app/public/js/i18n.js:ro
+      - /opt/haven/releases/sync-perf-c0085b020074a9fb2e2b/public/js/modules/app-admin-controls.js:/app/public/js/modules/app-admin-controls.js:ro
+      - /opt/haven/releases/sync-perf-c0085b020074a9fb2e2b/public/js/modules/app-screen-webcam.js:/app/public/js/modules/app-screen-webcam.js:ro
+      - /opt/haven/releases/sync-perf-c0085b020074a9fb2e2b/public/js/modules/app-settings-pages.js:/app/public/js/modules/app-settings-pages.js:ro
+      - /opt/haven/releases/sso-password-settings-a0c4aa760054828bd85d/public/js/modules/app-settings.js:/app/public/js/modules/app-settings.js:ro
+      - /opt/haven/releases/production-repair-075d30f23b8d0afe6395/public/js/modules/app-ui.js:/app/public/js/modules/app-ui.js:ro
+      - /opt/haven/releases/sync-perf-c0085b020074a9fb2e2b/public/js/modules/app-voice-controls.js:/app/public/js/modules/app-voice-controls.js:ro
+      - /opt/haven/releases/sync-perf-c0085b020074a9fb2e2b/src/db/messageManagement.js:/app/src/db/messageManagement.js:ro
+      - /opt/haven/releases/sync-perf-c0085b020074a9fb2e2b/src/importFiles.js:/app/src/importFiles.js:ro
+      - /opt/haven/releases/production-repair-075d30f23b8d0afe6395/frontend-assets:/app/frontend-assets:ro
+      - /opt/haven/releases/sso-password-settings-a0c4aa760054828bd85d/public/locales/en.json:/app/public/locales/en.json:ro
+      - /opt/haven/releases/sso-password-settings-a0c4aa760054828bd85d/public/locales/zh.json:/app/public/locales/zh.json:ro
+volumes:
+  haven_data:

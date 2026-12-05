@@ -1,0 +1,6 @@
+public/app.html
+public/js/auth.js
+public/js/modules/app-settings.js
+public/locales/en.json
+public/locales/zh.json
+src/auth.js

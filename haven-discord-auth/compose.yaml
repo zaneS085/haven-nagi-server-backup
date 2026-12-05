@@ -1,0 +1,30 @@
+services:
+  auth:
+    image: node@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+    command: ["node", "/app/server.js"]
+    init: true
+    user: "1000:1000"
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:17301:8080"
+    volumes:
+      - ./server.js:/app/server.js:ro
+      - ./issuer.js:/app/issuer.js:ro
+      - ./discord-avatar.js:/app/discord-avatar.js:ro
+      - ./issuer-runtime:/run/haven-issuer:ro
+    env_file:
+      - ./oidc.env
+    environment:
+      HAVEN_PRIMARY_HOST: source.zanes2006.top
+      DISCORD_CLIENT_ID: "1578332346220806144"
+      DISCORD_GUILD_ID: "1578334002509774848"
+      HAVEN_HOSTS: "chat.zanes2006.top,source.zanes2006.top"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/verify',{headers:{'X-Haven-Host':'source.zanes2006.top'}}).then(r=>process.exit(r.status===401?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 4s
+      start_period: 2s
+      retries: 3

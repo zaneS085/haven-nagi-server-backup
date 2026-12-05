@@ -1,0 +1,73 @@
+video.davidshi.org, video.zanes2006.top {
+	reverse_proxy 127.0.0.1:8788
+}
+
+(haven_discord_portal) {
+	@localSignup path_regexp (?i)^/api/auth/(register|guest-login)/?$
+	route {
+		reverse_proxy /_discord/* 127.0.0.1:17301 {
+			header_up X-Haven-Host {args[0]}
+			header_up -X-Haven-Edge
+		}
+		respond @localSignup "请使用 Discord 登录以创建 Haven 账户。" 403
+		reverse_proxy 127.0.0.1:17300 {
+			header_up X-Haven-OIDC-Host {args[0]}
+			trusted_proxies 38.59.227.180/32
+			header_up -X-Haven-Edge
+		}
+	}
+}
+
+source.zanes2006.top {
+	header Strict-Transport-Security "max-age=31536000"
+	@hashedAsset path_regexp ^/assets/[a-f0-9]{20}/
+	@badAsset path /assets /assets/*
+	@viaChat {
+		remote_ip 38.59.227.180/32
+		import /etc/caddy/haven-discord-edge-matcher.caddy
+	}
+	route {
+		handle @hashedAsset {
+			root * /var/www/haven-assets
+			header {
+				Cache-Control "public, max-age=31536000, immutable"
+				X-Content-Type-Options "nosniff"
+				Cross-Origin-Resource-Policy "same-origin"
+				Referrer-Policy "same-origin"
+			}
+			file_server {
+				precompressed zstd gzip
+				hide .*
+			}
+		}
+		handle @badAsset {
+			respond 404
+		}
+		handle /manifest.webmanifest {
+			root * /var/www/haven-assets/pwa
+			header {
+				Content-Type "application/manifest+json; charset=utf-8"
+				Cache-Control "public, max-age=3600"
+				X-Content-Type-Options "nosniff"
+			}
+			file_server
+		}
+		handle /favicon.ico {
+			root * /var/www/haven-assets/pwa
+			header {
+				Content-Type "image/x-icon"
+				Cache-Control "public, max-age=86400"
+				X-Content-Type-Options "nosniff"
+			}
+			file_server
+		}
+		handle @viaChat {
+			encode zstd gzip
+			import haven_discord_portal chat.zanes2006.top
+		}
+		handle {
+			encode zstd gzip
+			import haven_discord_portal source.zanes2006.top
+		}
+	}
+}
