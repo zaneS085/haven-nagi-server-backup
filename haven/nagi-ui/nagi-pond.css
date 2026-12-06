@@ -507,7 +507,7 @@ html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-m
   padding: 2rem 2rem 1.625rem;
   box-shadow: inset 0 1px 0 var(--pond-inner-hi), var(--pond-shadow-auth);
   overflow: visible;
-  animation: nagi-card-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: nagi-card-in 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 @keyframes nagi-card-in {
@@ -2393,14 +2393,10 @@ html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-m
   display: none !important;
 }
 
-/* Soften promo banners & channel topic strip so they match the calm Pond palette */
+/* Hide upstream desktop/beta app promo banners so members stay on the customized Pond web/PWA experience */
 html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) .desktop-app-banner,
 html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) .android-beta-banner {
-  background: var(--pond-well) !important;
-  color: var(--text-secondary) !important;
-  border: 1px solid var(--pond-border-soft) !important;
-  border-radius: 9999px !important;
-  box-shadow: none !important;
+  display: none !important;
 }
 html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) .desktop-app-banner a,
 html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) .desktop-app-dismiss,
@@ -2665,6 +2661,20 @@ html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-m
 .message-compact.msg-selected {
   z-index: 30;
 }
+/* Keep reaction pickers, popouts & channel-functions panel above .message-input-area (z:99995) and sidebars (z:99998) */
+.message:has(.reaction-picker, .reaction-full-picker),
+.message-compact:has(.reaction-picker, .reaction-full-picker),
+.thread-message:has(.reaction-picker, .reaction-full-picker) {
+  z-index: 100018;
+}
+.reaction-picker,
+.reaction-full-picker {
+  z-index: 100018 !important;
+}
+.reaction-popout,
+.channel-functions-panel {
+  z-index: 100015;
+}
 .msg-toolbar-overflow.flip-below,
 .thread-msg-overflow.flip-below {
   transform: translateY(-4px);
@@ -2700,8 +2710,23 @@ html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-m
 }
 @media (hover: hover) and (pointer: fine) {
   .message:has(.msg-toolbar-more:hover, .msg-toolbar-more:focus-within, .msg-toolbar-overflow:hover) .msg-toolbar,
-  .message-compact:has(.msg-toolbar-more:hover, .msg-toolbar-more:focus-within, .msg-toolbar-overflow:hover) .msg-toolbar {
+  .message-compact:has(.msg-toolbar-more:hover, .msg-toolbar-more:focus-within, .msg-toolbar-overflow:hover) .msg-toolbar,
+  .thread-message:has(.thread-msg-more:hover, .thread-msg-more:focus-within, .thread-msg-overflow:hover) .thread-msg-toolbar {
     display: flex;
+  }
+}
+@media (max-width: 480px) {
+  html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) .reaction-picker,
+  html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) .reaction-full-picker {
+    bottom: var(--nagi-dock-offset, calc(8.75rem + env(safe-area-inset-bottom, 0px))) !important;
+    z-index: 100018 !important;
+    background: var(--pond-sheet);
+    border-color: var(--pond-border);
+    border-radius: 1.125rem;
+    box-shadow: var(--pond-shadow-float);
+  }
+  html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) .reaction-full-picker {
+    max-height: max(10rem, min(calc(var(--nagi-vv-height, 100dvh) - var(--nagi-dock-offset, 9.5rem) - 1rem), 22rem)) !important;
   }
 }
 html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) .reaction-pill,
@@ -6437,6 +6462,7 @@ html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-m
 html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) #message-area {
   position: relative;
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Subtle GPU channel/DM switch settle animation (backwards only — never trap #messages in a permanent transform stacking context) */
@@ -6454,7 +6480,7 @@ html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-m
   to   { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) #reply-bar:not([style*="display: none"]):not([style*="display:none"]) {
-  animation: nagi-dock-bar-in 170ms var(--pond-spring) both;
+  animation: nagi-dock-bar-in 170ms var(--pond-spring) backwards;
 }
 
 /* Native-feeling mobile sheet / panel / picker / settings switching animations */
@@ -6477,16 +6503,16 @@ html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-m
     animation: nagi-overlay-fade 180ms ease-out both;
   }
   html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) .modal {
-    animation: nagi-sheet-up 240ms var(--pond-spring) both;
+    animation: nagi-sheet-up 240ms var(--pond-spring) backwards;
   }
   html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) :is(#emoji-picker, .emoji-picker, .gif-picker) {
-    animation: nagi-sheet-up 200ms var(--pond-spring) both;
+    animation: nagi-sheet-up 200ms var(--pond-spring) backwards;
   }
   html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) :is(.thread-panel, .search-panel, .pinned-panel) {
-    animation: nagi-panel-slide-in 230ms var(--pond-spring) both;
+    animation: nagi-panel-slide-in 230ms var(--pond-spring) backwards;
   }
   html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) .sp-nav.nagi-sp-expanded {
-    animation: nagi-pop-in 180ms var(--pond-spring) both;
+    animation: nagi-pop-in 180ms var(--pond-spring) backwards;
   }
   html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) .sp-page.active,
   html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) .settings-section.active {
@@ -6519,7 +6545,7 @@ html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-m
 html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) .nagi-quote-card,
 html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) #theme-popup,
 html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) #status-picker {
-  animation: nagi-pop-in 200ms var(--pond-spring) both;
+  animation: nagi-pop-in 200ms var(--pond-spring) backwards;
 }
 
 /* Tactile spring press on key Pond buttons */

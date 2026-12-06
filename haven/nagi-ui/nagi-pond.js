@@ -3224,7 +3224,22 @@
       }
     }
 
+    function syncMobileDockOffset() {
+      const rootEl = document.documentElement;
+      if (!isNagiTheme() || window.innerWidth > 768) {
+        rootEl.style.removeProperty('--nagi-dock-offset');
+        return;
+      }
+      const anchor = (quickStrip && quickStrip.offsetParent !== null) ? quickStrip : messageInputArea;
+      if (!anchor) return;
+      const rect = anchor.getBoundingClientRect();
+      if (!rect || rect.height <= 0) return;
+      const offsetPx = Math.max(64, Math.min(Math.round(window.innerHeight - rect.top + 8), Math.round(window.innerHeight * 0.55)));
+      rootEl.style.setProperty('--nagi-dock-offset', `${offsetPx}px`);
+    }
+
     function clampMobileEmojiPicker() {
+      syncMobileDockOffset();
       clampMobileComposerPicker(document.getElementById('emoji-picker'));
       clampMobileComposerPicker(document.getElementById('gif-picker'));
       const sp = document.getElementById('status-picker');
@@ -4185,6 +4200,7 @@
     let hookedThreadQuotes = false;
     let hookedGifPicker = false;
     let hookedEmojiPicker = false;
+    let hookedReactionPicker = false;
     let hookedFullReaction = false;
     let hookedStatusPicker = false;
     let hookedOnlineProfiles = false;
@@ -4229,11 +4245,20 @@
           return origEmoji(...args);
         };
       }
+      if (!hookedReactionPicker && typeof app._showReactionPicker === 'function') {
+        hookedReactionPicker = true;
+        const origReactionPicker = app._showReactionPicker.bind(app);
+        app._showReactionPicker = function (...args) {
+          syncMobileDockOffset();
+          return origReactionPicker(...args);
+        };
+      }
       if (!hookedFullReaction && typeof app._openFullReactionPicker === 'function') {
         hookedFullReaction = true;
         const origFullReaction = app._openFullReactionPicker.bind(app);
         app._openFullReactionPicker = function (...args) {
           if (isTouchMobileViewport()) dismissMobileKeyboard();
+          syncMobileDockOffset();
           const out = origFullReaction(...args);
           if (isTouchMobileViewport() && document.activeElement?.closest?.('.reaction-full-picker')) {
             try { document.activeElement.blur(); } catch { /* ignore */ }
@@ -4493,8 +4518,10 @@
       if (gotStickers) {
         renderQuickStrip(false);
       }
-      return hookedStickers && gotStickers && hookedQuotes && hookedSwitch && hookedChannels
-        && hookedGifPicker && hookedEmojiPicker && hookedStatusPicker && hookedOnlineProfiles && lastChannelDone;
+      return hookedStickers && gotStickers && hookedDrafts && hookedQuotes && hookedThreadQuotes
+        && hookedSwitch && hookedChannels && hookedMigrate && hookedGifPicker && hookedEmojiPicker
+        && hookedReactionPicker && hookedFullReaction && hookedStatusPicker && hookedOnlineProfiles
+        && lastChannelDone;
     }
 
     let polls = 0;
@@ -4527,6 +4554,7 @@
       syncMainQuoteBarVisibility();
       syncResponsiveLayout();
       syncComposerHeight();
+      syncMobileDockOffset();
     }
 
     syncAllApp();
