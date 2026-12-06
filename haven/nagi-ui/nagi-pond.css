@@ -2469,7 +2469,7 @@ html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-m
   background: var(--pond-sheet);
 }
 html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) .messages {
-  padding: 1.25rem 1.375rem 2.35rem;
+  padding: 1.25rem 1.375rem 3rem;
   gap: 0.15rem;
   --msg-avatar: 2.5rem;
   --msg-gap: 0.875rem;
@@ -2647,6 +2647,62 @@ html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-m
 html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) .msg-toolbar button:hover {
   background: var(--pond-accent-soft);
   color: var(--pond-accent-ink);
+}
+/* Keep message toolbars & overflow menus above snow (z:4), bottom mascot (z:6), and later sibling messages */
+.msg-toolbar {
+  z-index: 25;
+}
+.msg-toolbar:has(.msg-toolbar-more:hover, .msg-toolbar-more:focus-within, .msg-toolbar-overflow:hover),
+.thread-msg-toolbar:has(.thread-msg-more:hover, .thread-msg-more:focus-within, .thread-msg-overflow:hover) {
+  z-index: 60;
+}
+.message:has(.msg-toolbar-more:hover, .msg-toolbar-more:focus-within, .msg-toolbar-overflow:hover),
+.message-compact:has(.msg-toolbar-more:hover, .msg-toolbar-more:focus-within, .msg-toolbar-overflow:hover),
+.thread-message:has(.thread-msg-more:hover, .thread-msg-more:focus-within, .thread-msg-overflow:hover) {
+  z-index: 40;
+}
+.message.msg-selected,
+.message-compact.msg-selected {
+  z-index: 30;
+}
+.msg-toolbar-overflow.flip-below,
+.thread-msg-overflow.flip-below {
+  transform: translateY(-4px);
+}
+.msg-toolbar-more:hover .msg-toolbar-overflow.flip-below,
+.msg-toolbar-more:focus-within .msg-toolbar-overflow.flip-below,
+.thread-msg-more:hover .thread-msg-overflow.flip-below,
+.thread-msg-more:focus-within .thread-msg-overflow.flip-below {
+  transform: translateY(0);
+}
+/* Invisible hover bridge across the seam between "..." and the overflow menu */
+.msg-toolbar-overflow::before,
+.thread-msg-overflow::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: -2px;
+  bottom: -6px;
+  z-index: -1;
+  pointer-events: none;
+}
+.msg-toolbar-overflow.flip-below::before,
+.thread-msg-overflow.flip-below::before {
+  top: -6px;
+  bottom: -2px;
+}
+.msg-toolbar-more:hover .msg-toolbar-overflow::before,
+.msg-toolbar-more:focus-within .msg-toolbar-overflow::before,
+.thread-msg-more:hover .thread-msg-overflow::before,
+.thread-msg-more:focus-within .thread-msg-overflow::before {
+  pointer-events: auto;
+}
+@media (hover: hover) and (pointer: fine) {
+  .message:has(.msg-toolbar-more:hover, .msg-toolbar-more:focus-within, .msg-toolbar-overflow:hover) .msg-toolbar,
+  .message-compact:has(.msg-toolbar-more:hover, .msg-toolbar-more:focus-within, .msg-toolbar-overflow:hover) .msg-toolbar {
+    display: flex;
+  }
 }
 html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) .reaction-pill,
 html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) .reaction-badge {
@@ -6383,13 +6439,13 @@ html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-m
   overflow-x: hidden;
 }
 
-/* Subtle GPU channel/DM switch settle animation */
+/* Subtle GPU channel/DM switch settle animation (backwards only — never trap #messages in a permanent transform stacking context) */
 @keyframes nagi-channel-fade {
   from { opacity: 0.55; transform: translate3d(0, 5px, 0); }
   to   { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) .messages.nagi-channel-fade {
-  animation: nagi-channel-fade 190ms var(--pond-spring) both;
+  animation: nagi-channel-fade 190ms var(--pond-spring) backwards;
 }
 
 /* Smooth reply/quote dock bar entrance */
@@ -6434,18 +6490,18 @@ html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-m
   }
   html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) .sp-page.active,
   html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) .settings-section.active {
-    animation: nagi-channel-fade 160ms ease-out both;
+    animation: nagi-channel-fade 160ms ease-out backwards;
   }
 }
 
-/* Live chat message entrance (only when .nagi-live-stream is active, never during history dump) */
+/* Live chat message entrance (backwards only — avoid permanent transform stacking contexts that block downward .msg-toolbar-overflow hit-testing) */
 @keyframes nagi-msg-in {
   from { opacity: 0; transform: translateY(7px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) .messages.nagi-live-stream > .message,
 html:is([data-theme="nagi-moss"], [data-theme="nagi-cocoa"], [data-theme="nagi-mint"], [data-theme="nagi-night"]) .messages.nagi-live-stream > .message-compact {
-  animation: nagi-msg-in 210ms var(--pond-spring) both;
+  animation: nagi-msg-in 210ms var(--pond-spring) backwards;
 }
 
 /* Disable Sidebar Layout switcher (incompatible with custom Pond shell) */
@@ -6555,7 +6611,7 @@ html[data-theme="nagi-night"] .nagi-roam-bubble {
   transition: opacity 110ms ease, visibility 0s linear 110ms !important;
 }
 #message-area:has(.msg-selected, .msg-toolbar:hover, .msg-toolbar:focus-within, .msg-toolbar-more:hover, .msg-toolbar-more:focus-within) .nagi-roam-cameo img,
-#message-area:has(.msg-selected, .msg-toolbar-more:hover, .msg-toolbar-more:focus-within) .nagi-composer-mascot > img {
+#message-area:has(.msg-selected, .msg-toolbar:hover, .msg-toolbar:focus-within, .msg-toolbar-more:hover, .msg-toolbar-more:focus-within) .nagi-composer-mascot > img {
   pointer-events: none !important;
 }
 .nagi-roam-cameo.is-flipped .nagi-roam-sprite {

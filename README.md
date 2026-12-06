@@ -2,9 +2,9 @@
 
 Secret-free backup of the live production server code, custom Nagi Pond UI, Discord OIDC auth bridge, PWA assets, and reverse-proxy configuration running on `arm` (`source.zanes2006.top` / `chat.zanes2006.top`).
 
-- **Snapshot Date**: 2026-12-05
+- **Snapshot Date**: 2026-12-06
 - **Haven Base Image**: `ghcr.io/ancsemi/haven@sha256:2eee43f460e3ebdb9de310e49c102b87505ed7cc57f25e86d3d9ffdc74fef47e` (v4.31.1)
-- **Active Frontend Release**: `6c865b3f917c58ff23f1`
+- **Active Frontend Release**: `a14adfcc6d51ed48b953`
 - **Live Domains**: `https://source.zanes2006.top`, `https://chat.zanes2006.top`
 
 ## Directory Layout

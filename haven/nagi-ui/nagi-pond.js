@@ -4156,6 +4156,25 @@
     }
     pauseThenEnableLiveStream(900);
 
+    // Dismiss focus-pinned overflow menu right after clicking an action or pressing Escape
+    document.addEventListener('click', (e) => {
+      const btn = e.target?.closest?.('.msg-toolbar-overflow button, .thread-msg-overflow button');
+      if (!btn) return;
+      setTimeout(() => {
+        const ae = document.activeElement;
+        if (ae && ae.closest?.('.msg-toolbar-more, .thread-msg-more') && typeof ae.blur === 'function') {
+          ae.blur();
+        }
+      }, 0);
+    }, true);
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const ae = document.activeElement;
+      if (ae && ae.closest?.('.msg-toolbar-more, .thread-msg-more') && typeof ae.blur === 'function') {
+        ae.blur();
+      }
+    });
+
     // Hook window.app methods once HavenApp finishes booting
     let hookedStickers = false;
     let hookedDrafts = false;
@@ -4402,6 +4421,18 @@
             msgsContainer.classList.remove('nagi-channel-fade');
             void msgsContainer.offsetWidth;
             msgsContainer.classList.add('nagi-channel-fade');
+            if (msgsContainer._nagiFadeTimer) clearTimeout(msgsContainer._nagiFadeTimer);
+            const clearFade = () => {
+              if (msgsContainer._nagiFadeTimer) {
+                clearTimeout(msgsContainer._nagiFadeTimer);
+                msgsContainer._nagiFadeTimer = null;
+              }
+              msgsContainer.classList.remove('nagi-channel-fade');
+            };
+            msgsContainer.addEventListener('animationend', (ev) => {
+              if (ev.target === msgsContainer && ev.animationName === 'nagi-channel-fade') clearFade();
+            }, { once: true });
+            msgsContainer._nagiFadeTimer = setTimeout(clearFade, 280);
           };
           const out = origSwitch(code, ...rest);
           syncMainQuoteBarVisibility();
